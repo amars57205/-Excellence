@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مسابقة الفصول للتميز</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg-deep: #070d19;
+      --bg-surface: rgba(17, 25, 40, 0.78);
+      --border-glass: rgba(255, 255, 255, 0.09);
+      --gold: #fbbf24;
+      --gold-glow: rgba(251, 191, 36, 0.35);
+      --silver: #e2e8f0;
+      --emerald: #10b981;
+      --cyan: #38bdf8;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+    html { font-size: clamp(14px, 0.9vw + 10px, 22px); }
+    body {
+      margin: 0;
+      background-color: var(--bg-deep);
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(251, 191, 36, 0.1) 0%, transparent 40%),
+        radial-gradient(circle at 50% 85%, rgba(16, 185, 129, 0.08) 0%, transparent 50%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 50px;
+    }
+
+    header {
+      background: rgba(10, 17, 32, 0.88);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-glass);
+      padding: 16px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .header-inner {
+      max-width: 1400px;
+      width: 95%;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-icon {
+      width: 46px; height: 46px; border-radius: 14px;
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; box-shadow: 0 0 20px var(--gold-glow);
+    }
+    .brand h1 { margin: 0; font-size: 1.4rem; font-weight: 900; }
+    .brand p { margin: 0; font-size: 0.82rem; color: var(--emerald); font-weight: 700; }
+
+    .container { max-width: 1400px; width: 95%; margin: 26px auto; padding: 0 12px; }
+
+    /* منصة التتويج */
+    .podium-section {
+      background: var(--bg-surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--border-glass); border-radius: 24px;
+      padding: 24px 20px 0; margin-bottom: 26px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+    .podium-header { text-align: center; margin-bottom: 20px; }
+    .podium-header h2 { margin: 0; font-size: 1.4rem; font-weight: 900; color: var(--gold); }
+    .podium-header span { font-size: 0.85rem; color: var(--text-muted); }
+
+    .podium-stage {
+      display: flex; justify-content: center; align-items: flex-end;
+      gap: 16px; max-width: 780px; margin: 0 auto; padding-top: 16px;
+    }
+    .podium-spot { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .crown-icon { font-size: 2.1rem; margin-bottom: 4px; animation: float 3s ease-in-out infinite; }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+    .spot-class { font-size: 1.15rem; font-weight: 900; margin-bottom: 4px; color: white; }
+    .spot-score { font-size: 1.3rem; font-weight: 900; margin-bottom: 12px; padding: 2px 14px; border-radius: 20px; background: rgba(255,255,255,0.08); }
+    .pedestal {
+      width: 100%; border-radius: 18px 18px 0 0;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; border-top: 2px solid rgba(255, 255, 255, 0.35);
+    }
+    .spot-1 { order: 2; }
+    .spot-1 .spot-score { color: var(--gold); border: 1px solid rgba(251, 191, 36, 0.4); }
+    .spot-1 .pedestal { height: 150px; background: linear-gradient(180deg, rgba(251, 191, 36, 0.35) 0%, rgba(217, 119, 6, 0.1) 100%); box-shadow: 0 -10px 30px rgba(251, 191, 36, 0.2); }
+    .spot-1 .rank-num { font-size: 3rem; color: var(--gold); }
+
+    .spot-2 { order: 1; }
+    .spot-2 .spot-score { color: var(--silver); }
+    .spot-2 .pedestal { height: 115px; background: linear-gradient(180deg, rgba(226, 232, 240, 0.25) 0%, rgba(148, 163, 184, 0.06) 100%); }
+    .spot-2 .rank-num { font-size: 2.3rem; color: var(--silver); }
+
+    .spot-3 { order: 3; }
+    .spot-3 .spot-score { color: #fb923c; }
+    .spot-3 .pedestal { height: 90px; background: linear-gradient(180deg, rgba(217, 119, 6, 0.28) 0%, rgba(180, 83, 9, 0.06) 100%); }
+    .spot-3 .rank-num { font-size: 2rem; color: #fb923c; }
+
+    /* التحليلات والرسوم */
+    .analytics-grid { display: grid; grid-template-columns: 1fr; gap: 20px; margin-bottom: 26px; }
+    .glass-panel {
+      background: var(--bg-surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--border-glass); border-radius: 20px; padding: 20px;
+    }
+    .panel-title { margin: 0 0 14px; font-size: 1.05rem; font-weight: 800; color: var(--cyan); }
+    .chart-box { position: relative; height: 260px; width: 100%; }
+
+    /* بطاقات الفصول وأعمدة المؤشرات */
+    .section-heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+    .section-heading h3 { margin: 0; font-size: 1.2rem; font-weight: 800; }
+    .legend-pills { display: flex; gap: 10px; font-size: 0.8rem; font-weight: 700; color: var(--text-muted); flex-wrap: wrap; }
+    .legend-pills span { display: inline-flex; align-items: center; gap: 6px; background: rgba(255, 255, 255, 0.05); padding: 4px 12px; border-radius: 20px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+
+    .classes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+    .class-card {
+      background: var(--bg-surface); backdrop-filter: blur(12px);
+      border: 1px solid var(--border-glass); border-radius: 20px;
+      padding: 20px; display: flex; gap: 18px; transition: 0.3s;
+    }
+    .class-card:hover { transform: translateY(-4px); border-color: rgba(56, 189, 248, 0.4); }
+    .class-card.is-top { border-color: rgba(251, 191, 36, 0.5); box-shadow: 0 0 25px rgba(251, 191, 36, 0.12); }
+
+    .gauge-col { display: flex; flex-direction: column; align-items: center; width: 52px; flex-shrink: 0; }
+    .gauge-track {
+      width: 22px; height: 130px; background: rgba(15, 23, 42, 0.9);
+      border-radius: 999px; border: 1.5px solid rgba(255, 255, 255, 0.14);
+      position: relative; overflow: hidden; display: flex; align-items: flex-end;
+    }
+    .gauge-mid { position: absolute; bottom: 50%; left: 0; right: 0; height: 1.5px; background: rgba(255, 255, 255, 0.35); z-index: 2; }
+    .gauge-fill { width: 100%; border-radius: 999px; transition: height 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+    .fill-green { background: linear-gradient(to top, #059669, #34d399); box-shadow: 0 0 14px rgba(16, 185, 129, 0.7); }
+    .fill-amber { background: linear-gradient(to top, #d97706, #fbbf24); box-shadow: 0 0 14px rgba(245, 158, 11, 0.7); }
+    .fill-rose { background: linear-gradient(to top, #e11d48, #fb7185); box-shadow: 0 0 14px rgba(244, 63, 94, 0.7); }
+    .gauge-status { font-size: 0.72rem; font-weight: 800; margin-top: 8px; text-align: center; }
+
+    .card-info { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .card-header { display: flex; justify-content: space-between; align-items: center; }
+    .class-name { margin: 0; font-size: 1.2rem; font-weight: 800; color: white; }
+    .rank-pill { background: rgba(255, 255, 255, 0.08); color: var(--text-muted); font-weight: 800; font-size: 0.85rem; padding: 3px 11px; border-radius: 20px; }
+    .score-display { margin: 10px 0; display: flex; align-items: baseline; justify-content: space-between; }
+    .big-number { font-size: 2.1rem; font-weight: 900; line-height: 1; }
+    .big-number small { font-size: 0.9rem; color: var(--text-muted); font-weight: 600; }
+    .trend-tag { font-size: 0.8rem; font-weight: 800; padding: 4px 10px; border-radius: 20px; }
+    .t-up { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+    .t-down { background: rgba(244, 63, 94, 0.18); color: #fb7185; }
+    .t-flat { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; }
+    .card-footer { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--text-muted); border-top: 1px solid rgba(255, 255, 255, 0.07); padding-top: 10px; }
+    .card-footer strong { color: white; }
+
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.95); border: 1px solid var(--cyan);
+      color: white; padding: 12px 26px; border-radius: 30px; font-weight: 700;
+      z-index: 999; display: none; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      text-align: center; width: max-content; max-width: 90%;
+    }
+
+    @media (max-width: 600px) {
+      header { padding: 14px 16px; }
+      .brand h1 { font-size: 1.2rem; }
+      .podium-stage { gap: 8px; }
+      .spot-class { font-size: 0.95rem; }
+      .spot-score { font-size: 1.05rem; padding: 2px 10px; }
+      .chart-box { height: 220px; }
+      .classes-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (min-width: 1600px) {
+      .header-inner, .container { max-width: 1850px; }
+      .podium-stage { max-width: 1100px; }
+      .chart-box { height: 340px; }
+      .classes-grid { grid-template-columns: repeat(4, 1fr); gap: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="toast"></div>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">🏆</div>
+        <div>
+          <h1>مسابقة الفصول للتميز</h1>
+          <p id="syncStatusText">● متصل بجوجل شيت — يتحدث تلقائياً</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <section class="podium-section">
+      <div class="podium-header">
+        <h2 id="podiumTitle">👑 فرسان الصدارة</h2>
+        <span>أعلى 3 فصول تحقيقاً لمتوسط التميز والانضباط</span>
+      </div>
+      <div class="podium-stage" id="podiumStage"></div>
+    </section>
+
+    <section class="analytics-grid">
+      <div class="glass-panel">
+        <h3 class="panel-title">📊 مؤشر أداء المعايير التسعة على مستوى المدرسة</h3>
+        <div class="chart-box"><canvas id="criteriaChart"></canvas></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-heading">
+        <h3>📋 الترتيب العام ومؤشرات الفصول</h3>
+        <div class="legend-pills">
+          <span><i class="dot" style="background:#10b981;"></i> متميز (70% - 100%)</span>
+          <span><i class="dot" style="background:#f59e0b;"></i> متوسط (50% - 69%)</span>
+          <span><i class="dot" style="background:#f43f5e;"></i> يحتاج متابعة (&lt; 50%)</span>
+        </div>
+      </div>
+      <div class="classes-grid" id="classesGrid"></div>
+    </section>
+  </div>
+
+  <script>
+    const GOOGLE_SHEET_API_URL = "https://script.google.com/macros/s/AKfycbzmpyYDcHnrfS3f4_dcmksdFVcid5Kt0Az6lGCk_m7FrqXW3iyxSZQiw9ytzQWHP8N7rA/exec";
+    const STORAGE_KEY = 'school_excellence_evaluations_v1';
+
+    const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+    const CLASSES = ['السادس - أ','السادس - ب','السادس - ج','الخامس - أ','الخامس - ب','الخامس - ج','الرابع - أ','الرابع - ب'];
+    const CRITERIA = [
+      { id: 'behavior', label: 'التميز السلوكي', max: 20 },
+      { id: 'academic', label: 'التميز العلمي', max: 15 },
+      { id: 'uniform', label: 'التقيد باللباس الوطني', max: 10 },
+      { id: 'cleanliness', label: 'نظافة الفصل', max: 15 },
+      { id: 'morning_discipline', label: 'الانضباط الصباحي', max: 10 },
+      { id: 'property', label: 'المحافظة على الممتلكات', max: 10 },
+      { id: 'break_return', label: 'الدخول المباشر إلى الفصل بعد الفسح', max: 5 },
+      { id: 'attendance', label: 'الحضور وعدم الغياب', max: 10 },
+      { id: 'cooperation', label: 'روح الفريق والتعاون', max: 5 }
+    ];
+
+    let criteriaChartInstance = null;
+    let allRecords = [];
+    let lastHash = '';
+    const currentMonth = MONTHS[new Date().getMonth()];
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => t.style.display = 'none', 3200);
+    }
+
+    async function syncFromGoogleSheet(isInitial = false) {
+      try {
+        const res = await fetch(GOOGLE_SHEET_API_URL);
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        allRecords = Array.isArray(data) ? data : [];
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(allRecords));
+        document.getElementById('syncStatusText').textContent = '● متصل بجوجل شيت — يتحدث تلقائياً';
+      } catch {
+        allRecords = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        document.getElementById('syncStatusText').textContent = '● متصل محلياً — تعذر الوصول للسحابة مؤقتاً';
+      }
+
+      const newHash = JSON.stringify(allRecords);
+      if (newHash !== lastHash) {
+        lastHash = newHash;
+        updateAllViews();
+        if (!isInitial) showToast('🔄 تم استلام تحديث جديد من جوجل شيت');
+      }
+    }
+
+    function animateValue(el, endVal) {
+      if (!el) return;
+      const duration = 700;
+      const startTime = performance.now();
+      function step(now) {
+        const progress = Math.min((now - startTime) / duration, 1);
+        const ease = 1 - Math.pow(1 - progress, 3);
+        const current = (endVal * ease).toFixed(1);
+        el.textContent = endVal % 1 === 0 ? Math.round(current) : current;
+        if (progress < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function computeStats(month) {
+      const monthRecords = allRecords
+        .filter(r => r.month === month)
+        .sort((a, b) => String(a.date).localeCompare(String(b.date)) || ((a.savedAt || 0) - (b.savedAt || 0)));
+
+      const stats = CLASSES.map(className => {
+        const recs = monthRecords.filter(r => r.className === className);
+        const count = recs.length;
+        const avg = count ? Number((recs.reduce((s, r) => s + Number(r.total || 0), 0) / count).toFixed(1)) : 0;
+        const perfectDays = recs.filter(r => Number(r.total) === 100).length;
+
+        let trendHtml = `<span class="trend-tag t-flat">— مستقر</span>`;
+        if (count === 0) {
+          trendHtml = `<span class="trend-tag t-flat">لا يوجد</span>`;
+        } else if (count >= 2) {
+          const diff = Number((recs[count - 1].total - recs[count - 2].total).toFixed(1));
+          if (diff > 0) trendHtml = `<span class="trend-tag t-up">▲ +${diff}</span>`;
+          else if (diff < 0) trendHtml = `<span class="trend-tag t-down">▼ ${diff}</span>`;
+        }
+
+        return { className, count, avg, perfectDays, trendHtml };
+      });
+
+      stats.sort((a, b) => b.avg - a.avg || b.perfectDays - a.perfectDays || b.count - a.count);
+      return { stats, monthRecords };
+    }
+
+    function renderPodium(stats, month) {
+      document.getElementById('podiumTitle').textContent = `👑 فرسان الصدارة لشهر ${month}`;
+      const podiumConfig = [
+        { idx: 0, spotClass: 'spot-1', icon: '👑', rank: '1' },
+        { idx: 1, spotClass: 'spot-2', icon: '🥈', rank: '2' },
+        { idx: 2, spotClass: 'spot-3', icon: '🥉', rank: '3' }
+      ];
+
+      document.getElementById('podiumStage').innerHTML = podiumConfig.map(cfg => {
+        const item = stats[cfg.idx];
+        const hasData = item && item.count > 0;
+        return `
+          <div class="podium-spot ${cfg.spotClass}">
+            <div class="crown-icon">${cfg.icon}</div>
+            <div class="spot-class">${hasData ? item.className : 'بانتظار التقييم'}</div>
+            <div class="spot-score">${hasData ? item.avg + '%' : '0%'}</div>
+            <div class="pedestal"><span class="rank-num">${cfg.rank}</span></div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderAnalytics(monthRecords) {
+      const criteriaPercentages = CRITERIA.map(c => {
+        if (!monthRecords.length) return 0;
+        const sum = monthRecords.reduce((acc, r) => acc + Number(r.scores?.[c.id] || 0), 0);
+        return Number(((sum / (monthRecords.length * c.max)) * 100).toFixed(1));
+      });
+
+      if (typeof Chart !== 'undefined') {
+        const ctx = document.getElementById('criteriaChart').getContext('2d');
+        if (criteriaChartInstance) criteriaChartInstance.destroy();
+
+        criteriaChartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: CRITERIA.map(c => c.label),
+            datasets: [{
+              data: criteriaPercentages,
+              backgroundColor: criteriaPercentages.map(v => v >= 85 ? '#10b981' : v >= 70 ? '#38bdf8' : '#f59e0b'),
+              borderRadius: 8,
+              maxBarThickness: 28
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, max: 100, grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#94a3b8' } },
+              x: { grid: { display: false }, ticks: { color: '#e2e8f0', font: { family: 'Cairo', weight: 'bold' } } }
+            }
+          }
+        });
+      }
+    }
+
+    function renderCards(stats) {
+      document.getElementById('classesGrid').innerHTML = stats.map((item, idx) => {
+        let fillClass = 'fill-rose', color = '#fb7185', status = 'تحت النص';
+        if (!item.count) { color = '#64748b'; status = 'بانتظار'; }
+        else if (item.avg >= 70) { fillClass = 'fill-green'; color = '#34d399'; status = 'متميز'; }
+        else if (item.avg >= 50) { fillClass = 'fill-amber'; color = '#fbbf24'; status = 'متوسط'; }
+
+        const heightPct = item.count ? Math.max(8, item.avg) : 0;
+
+        return `
+          <div class="class-card ${idx === 0 && item.count ? 'is-top' : ''}">
+            <div class="gauge-col">
+              <div class="gauge-track">
+                <div class="gauge-mid"></div>
+                <div class="gauge-fill ${fillClass}" style="height: ${heightPct}%;"></div>
+              </div>
+              <span class="gauge-status" style="color:${color};">${status}</span>
+            </div>
+            <div class="card-info">
+              <div class="card-header">
+                <h4 class="class-name">${item.className}</h4>
+                <span class="rank-pill">#${idx + 1}</span>
+              </div>
+              <div class="score-display">
+                <div class="big-number" style="color:${color};"><span class="counter" data-target="${item.avg}">0</span><small> / 100</small></div>
+                ${item.trendHtml}
+              </div>
+              <div class="card-footer">
+                <span>التقييمات: <strong>${item.count}</strong></span>
+                <span>أيام 100%: <strong>${item.perfectDays}</strong></span>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+
+      document.querySelectorAll('.counter').forEach(el => animateValue(el, Number(el.dataset.target)));
+    }
+
+    function updateAllViews() {
+      const { stats, monthRecords } = computeStats(currentMonth);
+      renderPodium(stats, currentMonth);
+      renderAnalytics(monthRecords);
+      renderCards(stats);
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY) syncFromGoogleSheet(false);
+    });
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      await syncFromGoogleSheet(true);
+      setInterval(() => syncFromGoogleSheet(false), 6000);
+    });
+  </script>
+</body>
+</html>
