@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>مسابقة الفصول للتميز</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
       --bg-deep: #070d19;
@@ -23,7 +22,7 @@
     }
 
     * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
-    html { font-size: clamp(14px, 0.9vw + 10px, 22px); }
+    html { font-size: clamp(13px, 0.85vw + 10px, 21px); }
     body {
       margin: 0;
       background-color: var(--bg-deep);
@@ -34,6 +33,7 @@
       color: var(--text-main);
       min-height: 100vh;
       padding-bottom: 50px;
+      overflow-x: hidden;
     }
 
     header {
@@ -63,11 +63,12 @@
       background: linear-gradient(135deg, #f59e0b, #fbbf24);
       display: flex; align-items: center; justify-content: center;
       font-size: 1.5rem; box-shadow: 0 0 20px var(--gold-glow);
+      flex-shrink: 0;
     }
     .brand h1 { margin: 0; font-size: 1.4rem; font-weight: 900; }
     .brand p { margin: 0; font-size: 0.82rem; color: var(--emerald); font-weight: 700; }
 
-    .container { max-width: 1400px; width: 95%; margin: 26px auto; padding: 0 12px; }
+    .container { max-width: 1400px; width: 95%; margin: 26px auto; padding: 0 8px; }
 
     /* منصة التتويج */
     .podium-section {
@@ -82,12 +83,12 @@
 
     .podium-stage {
       display: flex; justify-content: center; align-items: flex-end;
-      gap: 16px; max-width: 780px; margin: 0 auto; padding-top: 16px;
+      gap: 16px; max-width: 780px; width: 100%; margin: 0 auto; padding-top: 16px;
     }
-    .podium-spot { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .podium-spot { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
     .crown-icon { font-size: 2.1rem; margin-bottom: 4px; animation: float 3s ease-in-out infinite; }
     @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
-    .spot-class { font-size: 1.15rem; font-weight: 900; margin-bottom: 4px; color: white; }
+    .spot-class { font-size: 1.15rem; font-weight: 900; margin-bottom: 4px; color: white; word-break: break-word; }
     .spot-score { font-size: 1.3rem; font-weight: 900; margin-bottom: 12px; padding: 2px 14px; border-radius: 20px; background: rgba(255,255,255,0.08); }
     .pedestal {
       width: 100%; border-radius: 18px 18px 0 0;
@@ -109,27 +110,19 @@
     .spot-3 .pedestal { height: 90px; background: linear-gradient(180deg, rgba(217, 119, 6, 0.28) 0%, rgba(180, 83, 9, 0.06) 100%); }
     .spot-3 .rank-num { font-size: 2rem; color: #fb923c; }
 
-    /* التحليلات والرسوم */
-    .analytics-grid { display: grid; grid-template-columns: 1fr; gap: 20px; margin-bottom: 26px; }
-    .glass-panel {
-      background: var(--bg-surface); backdrop-filter: blur(14px);
-      border: 1px solid var(--border-glass); border-radius: 20px; padding: 20px;
-    }
-    .panel-title { margin: 0 0 14px; font-size: 1.05rem; font-weight: 800; color: var(--cyan); }
-    .chart-box { position: relative; height: 260px; width: 100%; }
-
     /* بطاقات الفصول وأعمدة المؤشرات */
     .section-heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
     .section-heading h3 { margin: 0; font-size: 1.2rem; font-weight: 800; }
     .legend-pills { display: flex; gap: 10px; font-size: 0.8rem; font-weight: 700; color: var(--text-muted); flex-wrap: wrap; }
     .legend-pills span { display: inline-flex; align-items: center; gap: 6px; background: rgba(255, 255, 255, 0.05); padding: 4px 12px; border-radius: 20px; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
 
-    .classes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+    .classes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
     .class-card {
       background: var(--bg-surface); backdrop-filter: blur(12px);
       border: 1px solid var(--border-glass); border-radius: 20px;
       padding: 20px; display: flex; gap: 18px; transition: 0.3s;
+      min-width: 0;
     }
     .class-card:hover { transform: translateY(-4px); border-color: rgba(56, 189, 248, 0.4); }
     .class-card.is-top { border-color: rgba(251, 191, 36, 0.5); box-shadow: 0 0 25px rgba(251, 191, 36, 0.12); }
@@ -147,18 +140,18 @@
     .fill-rose { background: linear-gradient(to top, #e11d48, #fb7185); box-shadow: 0 0 14px rgba(244, 63, 94, 0.7); }
     .gauge-status { font-size: 0.72rem; font-weight: 800; margin-top: 8px; text-align: center; }
 
-    .card-info { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
-    .card-header { display: flex; justify-content: space-between; align-items: center; }
+    .card-info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; }
+    .card-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .class-name { margin: 0; font-size: 1.2rem; font-weight: 800; color: white; }
-    .rank-pill { background: rgba(255, 255, 255, 0.08); color: var(--text-muted); font-weight: 800; font-size: 0.85rem; padding: 3px 11px; border-radius: 20px; }
-    .score-display { margin: 10px 0; display: flex; align-items: baseline; justify-content: space-between; }
+    .rank-pill { background: rgba(255, 255, 255, 0.08); color: var(--text-muted); font-weight: 800; font-size: 0.85rem; padding: 3px 11px; border-radius: 20px; flex-shrink: 0; }
+    .score-display { margin: 10px 0; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .big-number { font-size: 2.1rem; font-weight: 900; line-height: 1; }
     .big-number small { font-size: 0.9rem; color: var(--text-muted); font-weight: 600; }
     .trend-tag { font-size: 0.8rem; font-weight: 800; padding: 4px 10px; border-radius: 20px; }
     .t-up { background: rgba(16, 185, 129, 0.18); color: #34d399; }
     .t-down { background: rgba(244, 63, 94, 0.18); color: #fb7185; }
     .t-flat { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; }
-    .card-footer { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--text-muted); border-top: 1px solid rgba(255, 255, 255, 0.07); padding-top: 10px; }
+    .card-footer { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 0.82rem; color: var(--text-muted); border-top: 1px solid rgba(255, 255, 255, 0.07); padding-top: 10px; }
     .card-footer strong { color: white; }
 
     .toast {
@@ -170,19 +163,39 @@
     }
 
     @media (max-width: 600px) {
-      header { padding: 14px 16px; }
-      .brand h1 { font-size: 1.2rem; }
-      .podium-stage { gap: 8px; }
-      .spot-class { font-size: 0.95rem; }
-      .spot-score { font-size: 1.05rem; padding: 2px 10px; }
-      .chart-box { height: 220px; }
-      .classes-grid { grid-template-columns: 1fr; }
+      header { padding: 12px 14px; }
+      .container { width: 96%; margin: 18px auto; padding: 0 4px; }
+      .brand { gap: 10px; }
+      .brand-icon { width: 40px; height: 40px; font-size: 1.25rem; }
+      .brand h1 { font-size: 1.15rem; }
+      .brand p { font-size: 0.75rem; }
+      .podium-section { padding: 18px 12px 0; border-radius: 20px; }
+      .podium-stage { gap: 6px; }
+      .crown-icon { font-size: 1.6rem; }
+      .spot-class { font-size: 0.88rem; }
+      .spot-score { font-size: 0.98rem; padding: 2px 8px; margin-bottom: 8px; }
+      .spot-1 .pedestal { height: 125px; }
+      .spot-2 .pedestal { height: 95px; }
+      .spot-3 .pedestal { height: 75px; }
+      .spot-1 .rank-num { font-size: 2.3rem; }
+      .spot-2 .rank-num { font-size: 1.8rem; }
+      .spot-3 .rank-num { font-size: 1.5rem; }
+      .class-card { padding: 16px; gap: 14px; }
+      .big-number { font-size: 1.8rem; }
+      .classes-grid { grid-template-columns: 1fr; gap: 14px; }
+    }
+
+    @media (min-width: 601px) and (max-width: 1024px) {
+      .container { width: 94%; }
+      .classes-grid { grid-template-columns: repeat(2, 1fr); }
     }
 
     @media (min-width: 1600px) {
       .header-inner, .container { max-width: 1850px; }
       .podium-stage { max-width: 1100px; }
-      .chart-box { height: 340px; }
+      .spot-1 .pedestal { height: 180px; }
+      .spot-2 .pedestal { height: 140px; }
+      .spot-3 .pedestal { height: 110px; }
       .classes-grid { grid-template-columns: repeat(4, 1fr); gap: 24px; }
     }
   </style>
@@ -212,13 +225,6 @@
       <div class="podium-stage" id="podiumStage"></div>
     </section>
 
-    <section class="analytics-grid">
-      <div class="glass-panel">
-        <h3 class="panel-title">📊 مؤشر أداء المعايير التسعة على مستوى المدرسة</h3>
-        <div class="chart-box"><canvas id="criteriaChart"></canvas></div>
-      </div>
-    </section>
-
     <section>
       <div class="section-heading">
         <h3>📋 الترتيب العام ومؤشرات الفصول</h3>
@@ -238,19 +244,7 @@
 
     const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
     const CLASSES = ['السادس - أ','السادس - ب','السادس - ج','الخامس - أ','الخامس - ب','الخامس - ج','الرابع - أ','الرابع - ب'];
-    const CRITERIA = [
-      { id: 'behavior', label: 'التميز السلوكي', max: 20 },
-      { id: 'academic', label: 'التميز العلمي', max: 15 },
-      { id: 'uniform', label: 'التقيد باللباس الوطني', max: 10 },
-      { id: 'cleanliness', label: 'نظافة الفصل', max: 15 },
-      { id: 'morning_discipline', label: 'الانضباط الصباحي', max: 10 },
-      { id: 'property', label: 'المحافظة على الممتلكات', max: 10 },
-      { id: 'break_return', label: 'الدخول المباشر إلى الفصل بعد الفسح', max: 5 },
-      { id: 'attendance', label: 'الحضور وعدم الغياب', max: 10 },
-      { id: 'cooperation', label: 'روح الفريق والتعاون', max: 5 }
-    ];
 
-    let criteriaChartInstance = null;
     let allRecords = [];
     let lastHash = '';
     const currentMonth = MONTHS[new Date().getMonth()];
@@ -346,41 +340,6 @@
       }).join('');
     }
 
-    function renderAnalytics(monthRecords) {
-      const criteriaPercentages = CRITERIA.map(c => {
-        if (!monthRecords.length) return 0;
-        const sum = monthRecords.reduce((acc, r) => acc + Number(r.scores?.[c.id] || 0), 0);
-        return Number(((sum / (monthRecords.length * c.max)) * 100).toFixed(1));
-      });
-
-      if (typeof Chart !== 'undefined') {
-        const ctx = document.getElementById('criteriaChart').getContext('2d');
-        if (criteriaChartInstance) criteriaChartInstance.destroy();
-
-        criteriaChartInstance = new Chart(ctx, {
-          type: 'bar',
-          data: {
-            labels: CRITERIA.map(c => c.label),
-            datasets: [{
-              data: criteriaPercentages,
-              backgroundColor: criteriaPercentages.map(v => v >= 85 ? '#10b981' : v >= 70 ? '#38bdf8' : '#f59e0b'),
-              borderRadius: 8,
-              maxBarThickness: 28
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: {
-              y: { beginAtZero: true, max: 100, grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#94a3b8' } },
-              x: { grid: { display: false }, ticks: { color: '#e2e8f0', font: { family: 'Cairo', weight: 'bold' } } }
-            }
-          }
-        });
-      }
-    }
-
     function renderCards(stats) {
       document.getElementById('classesGrid').innerHTML = stats.map((item, idx) => {
         let fillClass = 'fill-rose', color = '#fb7185', status = 'تحت النص';
@@ -420,9 +379,8 @@
     }
 
     function updateAllViews() {
-      const { stats, monthRecords } = computeStats(currentMonth);
+      const { stats } = computeStats(currentMonth);
       renderPodium(stats, currentMonth);
-      renderAnalytics(monthRecords);
       renderCards(stats);
     }
 
