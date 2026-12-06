@@ -85,7 +85,7 @@
           </select>
         </div>
         <div class="form-group">
-          <label for="classSelect">الفصل الدراسي</label>
+          <label for="classSelect">الفصل الدراسي <span id="classSentBadge" style="color: var(--success); font-weight: 800;"></span></label>
           <select id="classSelect" onchange="loadExistingRecord()"></select>
         </div>
       </div>
@@ -118,6 +118,12 @@
     ];
 
     let cachedRecords = [];
+    let currentDayStr = '';
+
+    function getTodayDateString() {
+      const today = new Date();
+      return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    }
 
     function showToast(msg) {
       const t = document.getElementById('toast');
@@ -155,20 +161,32 @@
       document.getElementById('liveTotal').textContent = total;
     }
 
+    function updateSentIndicator() {
+      const date = document.getElementById('dateInput').value;
+      const cls = document.getElementById('classSelect').value;
+      const badge = document.getElementById('classSentBadge');
+      const done = cachedRecords.some(r => r.date === date && r.className === cls);
+      badge.textContent = done ? '✅✅ تم الإرسال' : '';
+    }
+
     function refreshClassDropdown() {
       const date = document.getElementById('dateInput').value;
       const currentSelected = document.getElementById('classSelect').value || CLASSES[0];
 
       document.getElementById('classSelect').innerHTML = CLASSES.map(cls => {
         const done = cachedRecords.some(r => r.date === date && r.className === cls);
-        return `<option value="${cls}" ${cls === currentSelected ? 'selected' : ''}>الصف ${cls} ${done ? '✅' : ''}</option>`;
+        return `<option value="${cls}" ${cls === currentSelected ? 'selected' : ''}>الصف ${cls} ${done ? '✅✅' : ''}</option>`;
       }).join('');
+
+      updateSentIndicator();
     }
 
     function loadExistingRecord() {
       const date = document.getElementById('dateInput').value;
       const cls = document.getElementById('classSelect').value;
       const existing = cachedRecords.find(r => r.date === date && r.className === cls);
+
+      updateSentIndicator();
 
       if (existing && existing.scores) {
         CRITERIA.forEach(c => syncScore(c.id, existing.scores[c.id] ?? c.max));
@@ -235,7 +253,7 @@
       refreshClassDropdown();
       btn.disabled = false;
       btn.textContent = '💾 حفظ التقييم في جوجل شيت';
-      showToast(`✅ تم حفظ تقييم (${className}) في جوجل شيت بمجموع ${total} / 100`);
+      showToast(`✅✅ تم حفظ تقييم (${className}) في جوجل شيت بمجموع ${total} / 100`);
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
@@ -250,9 +268,19 @@
         </div>
       `).join('');
 
-      const today = new Date();
-      document.getElementById('dateInput').value = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+      currentDayStr = getTodayDateString();
+      document.getElementById('dateInput').value = currentDayStr;
       await onDateOrClassChange();
+
+      // التحقق التلقائي عند بداية يوم جديد لتحديث التاريخ وإخفاء علامات اليوم السابق
+      setInterval(async () => {
+        const nowDayStr = getTodayDateString();
+        if (nowDayStr !== currentDayStr) {
+          currentDayStr = nowDayStr;
+          document.getElementById('dateInput').value = currentDayStr;
+          await onDateOrClassChange();
+        }
+      }, 30000);
     });
   </script>
 </body>
